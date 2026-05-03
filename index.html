@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Inventory Tracker Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #111118;
+  --bg3: #1a1a24;
+  --bg4: #222230;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8e8f0;
+  --text2: #9898b0;
+  --text3: #5a5a70;
+  --accent: #6c63ff;
+  --accent2: #8b83ff;
+  --green: #22c55e;
+  --red: #ef4444;
+  --amber: #f59e0b;
+  --cyan: #06b6d4;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --font: 'Space Grotesk', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+[data-theme="light"] {
+  --bg: #f0f0f8;
+  --bg2: #ffffff;
+  --bg3: #f8f8fc;
+  --bg4: #ececf4;
+  --border: rgba(0,0,0,0.07);
+  --border2: rgba(0,0,0,0.12);
+  --text: #1a1a2e;
+  --text2: #4a4a6a;
+  --text3: #9898b0;
+  --shadow: 0 4px 24px rgba(108,99,255,0.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:var(--font);border:none;outline:none}
+input,select,textarea{font-family:var(--font);outline:none;border:none}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+
+/* ──── AUTH PAGE ──── */
+#auth-page{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);position:relative;overflow:hidden;
+}
+.auth-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(108,99,255,0.25) 0%,transparent 60%),
+             radial-gradient(ellipse 50% 40% at 90% 80%,rgba(6,182,212,0.12) 0%,transparent 50%);
+}
+.auth-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:60px 60px;opacity:.5;
+}
+.auth-box{
+  position:relative;z-index:1;
+  width:420px;max-width:calc(100vw - 2rem);
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:20px;padding:2.5rem;
+  box-shadow:0 0 80px rgba(108,99,255,0.15),var(--shadow);
+}
+.auth-logo{display:flex;align-items:center;gap:.75rem;margin-bottom:2rem}
+.auth-logo-icon{
+  width:44px;height:44px;background:var(--accent);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+}
+.auth-logo-text{font-size:1.1rem;font-weight:700;letter-spacing:-.02em}
+.auth-logo-text span{color:var(--accent2)}
+.auth-tabs{display:flex;gap:.5rem;margin-bottom:1.5rem;background:var(--bg3);border-radius:var(--radius-sm);padding:4px}
+.auth-tab{flex:1;padding:.5rem;text-align:center;font-size:.875rem;font-weight:500;border-radius:6px;color:var(--text2);transition:.2s;background:none;border:none;cursor:pointer}
+.auth-tab.active{background:var(--accent);color:#fff}
+.auth-title{font-size:1.5rem;font-weight:700;margin-bottom:.25rem}
+.auth-subtitle{font-size:.875rem;color:var(--text2);margin-bottom:1.75rem}
+.form-group{margin-bottom:1rem}
+.form-label{font-size:.8rem;font-weight:500;color:var(--text2);margin-bottom:.4rem;display:block;letter-spacing:.04em;text-transform:uppercase}
+.form-input{
+  width:100%;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--radius-sm);padding:.7rem 1rem;font-size:.95rem;
+  color:var(--text);transition:.2s;
+}
+.form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,99,255,0.15)}
+.form-input::placeholder{color:var(--text3)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:.75rem 1.25rem;border-radius:var(--radius-sm);font-size:.9rem;
+  font-weight:600;transition:.2s;border:1px solid transparent;cursor:pointer;
+}
+.btn-primary{background:var(--accent);color:#fff;width:100%;margin-top:.5rem}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 8px 24px rgba(108,99,255,0.3)}
+.btn-primary:active{transform:translateY(0)}
+.btn-sm{padding:.45rem .9rem;font-size:.825rem}
+.btn-ghost{background:transparent;border-color:var(--border2);color:var(--text2)}
+.btn-ghost:hover{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+.btn-danger{background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.2);color:var(--red)}
+.btn-danger:hover{background:rgba(239,68,68,0.2)}
+.btn-success{background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.2);color:var(--green)}
+.btn-success:hover{background:rgba(34,197,94,0.2)}
+.auth-error{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:var(--red);border-radius:var(--radius-sm);padding:.7rem 1rem;font-size:.875rem;margin-bottom:1rem;display:none}
+
+/* ──── MAIN APP ──── */
+#app{display:none;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  position:fixed;left:0;top:0;bottom:0;width:260px;
+  background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;z-index:100;
+  transition:transform .3s;
+}
+.sidebar-logo{padding:1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.75rem}
+.sidebar-logo-icon{width:36px;height:36px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.sidebar-logo-text{font-size:.95rem;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.sidebar-logo-text small{display:block;font-size:.7rem;font-weight:400;color:var(--text3);letter-spacing:.04em}
+.sidebar-nav{flex:1;padding:1rem .75rem;overflow-y:auto}
+.nav-section-label{font-size:.7rem;font-weight:600;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;padding:.5rem .75rem;margin-top:.5rem}
+.nav-item{
+  display:flex;align-items:center;gap:.75rem;padding:.65rem .75rem;
+  border-radius:var(--radius-sm);font-size:.9rem;font-weight:500;
+  color:var(--text2);transition:.2s;margin-bottom:2px;cursor:pointer;
+}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:rgba(108,99,255,0.12);color:var(--accent)}
+.nav-item .nav-icon{width:20px;text-align:center;font-size:1rem;flex-shrink:0}
+.sidebar-footer{padding:1rem .75rem;border-top:1px solid var(--border)}
+.user-card{display:flex;align-items:center;gap:.75rem;padding:.65rem .75rem;border-radius:var(--radius-sm);background:var(--bg3)}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:.7rem;color:var(--text3)}
+
+/* MAIN CONTENT */
+.main{margin-left:260px;min-height:100vh;transition:margin .3s}
+.topbar{
+  height:64px;background:var(--bg2);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 1.5rem;gap:1rem;
+  position:sticky;top:0;z-index:50;
+}
+.topbar-title{font-size:1.1rem;font-weight:700;flex:1}
+.topbar-actions{display:flex;align-items:center;gap:.75rem}
+.icon-btn{
+  width:38px;height:38px;border-radius:var(--radius-sm);
+  background:var(--bg3);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;color:var(--text2);transition:.2s;cursor:pointer;
+}
+.icon-btn:hover{background:var(--bg4);color:var(--text)}
+.content{padding:1.5rem}
+.currency-select{
+  background:var(--bg3);border:1px solid var(--border);
+  color:var(--text);border-radius:var(--radius-sm);padding:.4rem .75rem;
+  font-size:.85rem;font-family:var(--font);cursor:pointer;
+}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;transition:.2s}
+.card:hover{border-color:var(--border2)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;position:relative;overflow:hidden;transition:.2s}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent-color,var(--accent));border-radius:2px 2px 0 0}
+.stat-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.stat-label{font-size:.75rem;font-weight:500;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem}
+.stat-value{font-size:1.6rem;font-weight:700;font-family:var(--mono);letter-spacing:-.02em}
+.stat-sub{font-size:.8rem;color:var(--text2);margin-top:.25rem}
+.stat-badge{display:inline-flex;align-items:center;gap:.25rem;font-size:.75rem;padding:.2rem .5rem;border-radius:4px;margin-top:.35rem;font-weight:500}
+.badge-green{background:rgba(34,197,94,.12);color:var(--green)}
+.badge-red{background:rgba(239,68,68,.12);color:var(--red)}
+.badge-amber{background:rgba(245,158,11,.12);color:var(--amber)}
+.badge-purple{background:rgba(108,99,255,.12);color:var(--accent)}
+
+/* SECTION HEADERS */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem}
+.section-title{font-size:1.1rem;font-weight:700}
+.section-sub{font-size:.8rem;color:var(--text2);margin-top:2px}
+
+/* CLIENTS GRID */
+.clients-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.client-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.25rem;cursor:pointer;transition:.2s;position:relative;overflow:hidden;
+}
+.client-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(108,99,255,0.03) 0%,transparent 60%);
+  pointer-events:none;
+}
+.client-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 12px 32px rgba(108,99,255,0.12)}
+.client-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
+.client-avatar{
+  width:44px;height:44px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;font-weight:700;flex-shrink:0;
+  background:linear-gradient(135deg,var(--accent),var(--cyan));
+  color:#fff;
+}
+.client-name{font-size:1rem;font-weight:700}
+.client-date{font-size:.75rem;color:var(--text3)}
+.client-stats{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.75rem}
+.client-stat{background:var(--bg3);border-radius:var(--radius-sm);padding:.6rem .75rem}
+.client-stat-label{font-size:.7rem;color:var(--text3);margin-bottom:.2rem;font-weight:500;letter-spacing:.04em}
+.client-stat-value{font-size:.95rem;font-weight:700;font-family:var(--mono)}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.875rem}
+thead th{
+  background:var(--bg3);padding:.85rem 1rem;text-align:left;
+  font-size:.72rem;font-weight:600;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;
+  border-bottom:1px solid var(--border);white-space:nowrap;
+}
+tbody td{padding:.85rem 1rem;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--bg3)}
+.td-mono{font-family:var(--mono);font-size:.85rem}
+.td-green{color:var(--green)!important;font-weight:600}
+.td-red{color:var(--red)!important;font-weight:600}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);
+  display:flex;align-items:center;justify-content:center;z-index:1000;
+  padding:1rem;opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.modal-overlay.show{opacity:1;pointer-events:all}
+.modal{
+  background:var(--bg2);border:1px solid var(--border2);border-radius:16px;
+  width:560px;max-width:100%;max-height:90vh;overflow-y:auto;
+  box-shadow:0 24px 80px rgba(0,0,0,.5);
+  transform:translateY(20px);transition:transform .2s;
+}
+.modal-overlay.show .modal{transform:translateY(0)}
+.modal-header{padding:1.5rem 1.5rem 0;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.modal-title{font-size:1.1rem;font-weight:700}
+.modal-close{width:32px;height:32px;border-radius:var(--radius-sm);background:var(--bg3);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);border:none;font-size:1rem;transition:.2s}
+.modal-close:hover{background:var(--bg4);color:var(--text)}
+.modal-body{padding:0 1.5rem 1.5rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.form-select{
+  width:100%;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--radius-sm);padding:.7rem 1rem;font-size:.95rem;
+  color:var(--text);transition:.2s;cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239898b0' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 1rem center;padding-right:2.5rem;
+}
+.form-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,99,255,.15)}
+.form-textarea{
+  width:100%;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--radius-sm);padding:.7rem 1rem;font-size:.95rem;
+  color:var(--text);resize:vertical;min-height:80px;transition:.2s;
+}
+.form-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,99,255,.15)}
+.modal-footer{display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.25rem}
+
+/* CHART CARDS */
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem;margin-bottom:1.5rem}
+.chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
+.chart-title{font-size:.9rem;font-weight:600;margin-bottom:1rem;color:var(--text2)}
+
+/* MONTHLY CARDS */
+.monthly-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+.monthly-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
+.monthly-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.monthly-month{font-size:.95rem;font-weight:700}
+.monthly-count{font-size:.75rem;color:var(--text3);background:var(--bg3);padding:.2rem .5rem;border-radius:4px}
+.monthly-stat{display:flex;justify-content:space-between;align-items:center;padding:.3rem 0;border-bottom:1px solid var(--border);font-size:.85rem}
+.monthly-stat:last-child{border:none}
+
+/* SEARCH/FILTER BAR */
+.filter-bar{display:flex;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.search-input{
+  flex:1;min-width:180px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:.6rem 1rem;font-size:.875rem;
+  color:var(--text);transition:.2s;
+}
+.search-input:focus{border-color:var(--accent)}
+.search-input::placeholder{color:var(--text3)}
+.filter-input{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:.6rem .9rem;font-size:.85rem;
+  color:var(--text);transition:.2s;font-family:var(--font);
+}
+.filter-input:focus{border-color:var(--accent)}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:3rem 1rem;color:var(--text3)}
+.empty-icon{font-size:2.5rem;margin-bottom:.75rem;opacity:.5}
+.empty-title{font-size:1rem;font-weight:600;color:var(--text2);margin-bottom:.35rem}
+.empty-sub{font-size:.85rem}
+
+/* BACK BTN */
+.back-btn{display:inline-flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--text2);cursor:pointer;margin-bottom:1.25rem;transition:.2s;padding:.4rem .75rem;border-radius:var(--radius-sm)}
+.back-btn:hover{background:var(--bg3);color:var(--text)}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:2000;display:flex;flex-direction:column;gap:.5rem;pointer-events:none}
+.toast{
+  background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-sm);
+  padding:.8rem 1.25rem;font-size:.875rem;font-weight:500;
+  box-shadow:0 8px 32px rgba(0,0,0,.3);
+  animation:slideIn .3s ease;max-width:320px;
+  display:flex;align-items:center;gap:.75rem;
+}
+.toast-success{border-left:3px solid var(--green);color:var(--text)}
+.toast-error{border-left:3px solid var(--red);color:var(--text)}
+.toast-info{border-left:3px solid var(--accent);color:var(--text)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes fadeOut{to{opacity:0;transform:translateX(20px)}}
+
+/* LOADING */
+.loading{display:flex;align-items:center;justify-content:center;padding:3rem;color:var(--text3)}
+.spinner{width:24px;height:24px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin-right:.75rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* TABS */
+.tab-bar{display:flex;gap:4px;background:var(--bg3);border-radius:var(--radius-sm);padding:4px;margin-bottom:1.5rem;overflow-x:auto}
+.tab-btn{padding:.5rem 1rem;border-radius:6px;font-size:.875rem;font-weight:500;color:var(--text2);transition:.2s;background:none;border:none;cursor:pointer;white-space:nowrap}
+.tab-btn.active{background:var(--bg2);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+
+/* PROFIT/LOSS INDICATOR */
+.pl-positive{color:var(--green)!important}
+.pl-negative{color:var(--red)!important}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .form-row{grid-template-columns:1fr}
+  .charts-grid{grid-template-columns:1fr}
+  .clients-grid{grid-template-columns:1fr}
+  .mobile-menu-btn{display:flex!important}
+}
+.mobile-menu-btn{
+  display:none;width:38px;height:38px;border-radius:var(--radius-sm);
+  background:var(--bg3);border:1px solid var(--border);
+  align-items:center;justify-content:center;font-size:1.1rem;
+  color:var(--text2);cursor:pointer;flex-shrink:0;
+}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;display:none}
+.overlay.show{display:block}
+
+/* PIN LOCK */
+#pin-overlay{
+  position:fixed;inset:0;background:var(--bg);z-index:9999;
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+}
+#pin-overlay.show{display:flex}
+.pin-box{text-align:center}
+.pin-title{font-size:1.25rem;font-weight:700;margin-bottom:.5rem}
+.pin-sub{font-size:.875rem;color:var(--text2);margin-bottom:1.5rem}
+.pin-dots{display:flex;gap:.5rem;justify-content:center;margin-bottom:1.5rem}
+.pin-dot{width:14px;height:14px;border-radius:50%;background:var(--bg3);border:2px solid var(--border2);transition:.2s}
+.pin-dot.filled{background:var(--accent);border-color:var(--accent)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;max-width:200px}
+.pin-key{
+  aspect-ratio:1;border-radius:50%;background:var(--bg3);border:1px solid var(--border);
+  font-size:1.1rem;font-weight:600;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:.2s;
+}
+.pin-key:hover{background:var(--bg4)}
+.pin-key:active{transform:scale(.95)}
+
+/* SECTION DIVIDER */
+.divider{height:1px;background:var(--border);margin:1.5rem 0}
+
+/* EXPORT MENU */
+.dropdown{position:relative;display:inline-block}
+.dropdown-menu{
+  position:absolute;right:0;top:calc(100% + 4px);
+  background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-sm);
+  min-width:160px;z-index:100;box-shadow:var(--shadow);display:none;overflow:hidden;
+}
+.dropdown.open .dropdown-menu{display:block}
+.dropdown-item{padding:.65rem 1rem;font-size:.875rem;color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:.5rem;transition:.15s}
+.dropdown-item:hover{background:var(--bg3);color:var(--text)}
+
+/* PROGRESS BAR */
+.progress-bar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-top:.5rem}
+.progress-fill{height:100%;border-radius:2px;background:var(--accent);transition:width .5s}
+
+/* ANIMATION */
+.fade-in{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page{display:none}
+.page.active{display:block;animation:fadeIn .25s ease}
+</style>
+</head>
+<body>
+
+<!-- AUTH PAGE -->
+<div id="auth-page">
+  <div class="auth-bg"></div>
+  <div class="auth-grid"></div>
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">📊</div>
+      <div class="auth-logo-text">Trading Tracker <span>Pro</span></div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Sign Up</button>
+    </div>
+    <div id="auth-error" class="auth-error"></div>
+    <div id="auth-login">
+      <p class="auth-title">Welcome back</p>
+      <p class="auth-subtitle">Sign in to your trading dashboard</p>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="login-email" class="form-input" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="login-password" class="form-input" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary" onclick="loginUser()">
+        <span id="login-text">Sign In →</span>
+      </button>
+      <p style="text-align:center;font-size:.8rem;color:var(--text3);margin-top:1rem">
+        Demo: use any email + password (min 6 chars)
+      </p>
+    </div>
+    <div id="auth-register" style="display:none">
+      <p class="auth-title">Create account</p>
+      <p class="auth-subtitle">Start tracking your trading portfolio</p>
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="reg-name" class="form-input" placeholder="Your Name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="reg-email" class="form-input" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="reg-password" class="form-input" placeholder="Min. 6 characters">
+      </div>
+      <button class="btn btn-primary" onclick="registerUser()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN OVERLAY -->
+<div id="pin-overlay">
+  <div class="pin-box">
+    <div style="font-size:2rem;margin-bottom:1rem">🔐</div>
+    <p class="pin-title">PIN Lock</p>
+    <p class="pin-sub">Enter your 4-digit PIN</p>
+    <div class="pin-dots" id="pin-dots">
+      <div class="pin-dot"></div><div class="pin-dot"></div>
+      <div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div class="pin-pad">
+      <button class="pin-key" onclick="pinKey('1')">1</button>
+      <button class="pin-key" onclick="pinKey('2')">2</button>
+      <button class="pin-key" onclick="pinKey('3')">3</button>
+      <button class="pin-key" onclick="pinKey('4')">4</button>
+      <button class="pin-key" onclick="pinKey('5')">5</button>
+      <button class="pin-key" onclick="pinKey('6')">6</button>
+      <button class="pin-key" onclick="pinKey('7')">7</button>
+      <button class="pin-key" onclick="pinKey('8')">8</button>
+      <button class="pin-key" onclick="pinKey('9')">9</button>
+      <button class="pin-key" onclick="pinKey('del')" style="font-size:.85rem">⌫</button>
+      <button class="pin-key" onclick="pinKey('0')">0</button>
+      <button class="pin-key" onclick="pinKey('ok')" style="background:var(--accent);color:#fff;border-color:var(--accent)">✓</button>
+    </div>
+    <p id="pin-error" style="color:var(--red);font-size:.8rem;margin-top:.75rem;display:none">Incorrect PIN. Try again.</p>
+    <p style="font-size:.75rem;color:var(--text3);margin-top:.75rem;cursor:pointer" onclick="logoutFromPin()">Sign out instead</p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+  
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">📊</div>
+      <div class="sidebar-logo-text">Trading Tracker<small>PRO DASHBOARD</small></div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+        <span class="nav-icon">🏠</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('clients')" id="nav-clients">
+        <span class="nav-icon">👥</span> Clients
+      </div>
+      <div class="nav-section-label">Analytics</div>
+      <div class="nav-item" onclick="showPage('analytics')" id="nav-analytics">
+        <span class="nav-icon">📈</span> Analytics
+      </div>
+      <div class="nav-item" onclick="showPage('monthly')" id="nav-monthly">
+        <span class="nav-icon">📅</span> Monthly View
+      </div>
+      <div class="nav-section-label">Tools</div>
+      <div class="nav-item" onclick="showPage('trades')" id="nav-trades">
+        <span class="nav-icon">💼</span> All Trades
+      </div>
+      <div class="nav-item" onclick="showPage('settings')" id="nav-settings">
+        <span class="nav-icon">⚙️</span> Settings
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="sidebar-avatar">U</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-username">User</div>
+          <div class="user-role">Trader</div>
+        </div>
+        <button onclick="logoutUser()" title="Sign out" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:.9rem" title="Logout">↩</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+    <header class="topbar">
+      <button class="mobile-menu-btn" onclick="openSidebar()">☰</button>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-actions">
+        <select class="currency-select" id="currency-select" onchange="setCurrency(this.value)">
+          <option value="$">USD $</option>
+          <option value="₨">PKR ₨</option>
+          <option value="€">EUR €</option>
+          <option value="£">GBP £</option>
+          <option value="¥">JPY ¥</option>
+          <option value="₿">BTC ₿</option>
+        </select>
+        <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme" id="theme-btn">🌙</button>
+        <div class="dropdown" id="export-dropdown">
+          <button class="icon-btn" onclick="toggleDropdown('export-dropdown')" title="Export">⬇</button>
+          <div class="dropdown-menu">
+            <div class="dropdown-item" onclick="exportCSV()">📄 Export CSV</div>
+            <div class="dropdown-item" onclick="exportPDF()">📑 Export PDF</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- DASHBOARD PAGE -->
+      <div class="page active" id="page-dashboard">
+        <div class="stat-grid" id="dash-stats"></div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">📈 Profit Over Time</div>
+            <canvas id="chart-profit" height="160"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">📊 Monthly Earnings</div>
+            <canvas id="chart-monthly" height="160"></canvas>
+          </div>
+        </div>
+        <div class="section-header">
+          <div><div class="section-title">Recent Clients</div><div class="section-sub">Click a client to view details</div></div>
+          <button class="btn btn-sm btn-ghost" onclick="showPage('clients')">View All →</button>
+        </div>
+        <div id="dash-clients"></div>
+      </div>
+
+      <!-- CLIENTS PAGE -->
+      <div class="page" id="page-clients">
+        <div class="filter-bar">
+          <input type="text" class="search-input" placeholder="🔍 Search clients..." id="client-search" oninput="renderClients()">
+          <button class="btn btn-sm btn-primary" onclick="openClientModal()">+ Add Client</button>
+        </div>
+        <div id="clients-list"></div>
+      </div>
+
+      <!-- CLIENT DETAIL PAGE -->
+      <div class="page" id="page-client-detail">
+        <div class="back-btn" onclick="showPage('clients')">← Back to Clients</div>
+        <div id="client-detail-content"></div>
+      </div>
+
+      <!-- ANALYTICS PAGE -->
+      <div class="page" id="page-analytics">
+        <div class="stat-grid" id="analytics-stats"></div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">💹 Earnings Trend</div>
+            <canvas id="chart-earnings" height="180"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">🥧 Capital Distribution</div>
+            <canvas id="chart-pie" height="180"></canvas>
+          </div>
+        </div>
+        <div class="chart-card" style="margin-bottom:1rem">
+          <div class="chart-title">📊 Client Performance Comparison</div>
+          <canvas id="chart-compare" height="120"></canvas>
+        </div>
+      </div>
+
+      <!-- MONTHLY PAGE -->
+      <div class="page" id="page-monthly">
+        <div class="filter-bar">
+          <select class="filter-input" id="monthly-client-filter" onchange="renderMonthly()">
+            <option value="all">All Clients</option>
+          </select>
+          <select class="filter-input" id="monthly-year-filter" onchange="renderMonthly()">
+          </select>
+        </div>
+        <div id="monthly-content"></div>
+      </div>
+
+      <!-- TRADES PAGE -->
+      <div class="page" id="page-trades">
+        <div class="filter-bar">
+          <input type="text" class="search-input" placeholder="🔍 Search by client..." id="trades-search" oninput="renderAllTrades()">
+          <input type="date" class="filter-input" id="trades-from" onchange="renderAllTrades()" placeholder="From">
+          <input type="date" class="filter-input" id="trades-to" onchange="renderAllTrades()" placeholder="To">
+          <select class="filter-input" id="trades-filter" onchange="renderAllTrades()">
+            <option value="all">All</option>
+            <option value="profit">Profit</option>
+            <option value="loss">Loss</option>
+          </select>
+        </div>
+        <div id="trades-table-wrap"></div>
+      </div>
+
+      <!-- SETTINGS PAGE -->
+      <div class="page" id="page-settings">
+        <div style="max-width:560px">
+          <div class="card" style="margin-bottom:1rem">
+            <div class="section-title" style="margin-bottom:1rem">👤 Profile</div>
+            <div class="form-group">
+              <label class="form-label">Display Name</label>
+              <input type="text" id="settings-name" class="form-input">
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="saveProfile()">Save Profile</button>
+          </div>
+          <div class="card" style="margin-bottom:1rem">
+            <div class="section-title" style="margin-bottom:.25rem">🔐 PIN Lock</div>
+            <p style="font-size:.85rem;color:var(--text2);margin-bottom:1rem">Set a PIN to lock the app when idle</p>
+            <div class="form-group">
+              <label class="form-label">New PIN (4 digits)</label>
+              <input type="password" id="settings-pin" class="form-input" maxlength="4" placeholder="e.g. 1234">
+            </div>
+            <div style="display:flex;gap:.5rem">
+              <button class="btn btn-sm btn-primary" onclick="savePIN()">Save PIN</button>
+              <button class="btn btn-sm btn-ghost" onclick="clearPIN()">Remove PIN</button>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:1rem">
+            <div class="section-title" style="margin-bottom:.25rem">🎨 Appearance</div>
+            <p style="font-size:.85rem;color:var(--text2);margin-bottom:1rem">Toggle dark or light mode</p>
+            <button class="btn btn-sm btn-ghost" onclick="toggleTheme()" id="theme-toggle-btn">Switch to Light Mode</button>
+          </div>
+          <div class="card">
+            <div class="section-title" style="margin-bottom:.25rem">🗑️ Data Management</div>
+            <p style="font-size:.85rem;color:var(--text2);margin-bottom:1rem">Export all data or clear your records</p>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+              <button class="btn btn-sm btn-ghost" onclick="exportCSV()">📄 Export All CSV</button>
+              <button class="btn btn-sm btn-ghost" onclick="exportPDF()">📑 Export PDF</button>
+              <button class="btn btn-sm btn-danger" onclick="clearAllData()">⚠ Clear All Data</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- CLIENT MODAL -->
+<div class="modal-overlay" id="client-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="client-modal-title">Add New Client</div>
+      <button class="modal-close" onclick="closeModal('client-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="client-edit-id">
+      <div class="form-group">
+        <label class="form-label">Client Name *</label>
+        <input type="text" id="client-name" class="form-input" placeholder="John Doe">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Initial Investment *</label>
+          <input type="number" id="client-investment" class="form-input" placeholder="0.00" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Start Date</label>
+          <input type="date" id="client-start" class="form-input">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes / Details</label>
+        <textarea id="client-notes" class="form-textarea" placeholder="Client notes..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('client-modal')">Cancel</button>
+        <button class="btn btn-primary btn-sm" onclick="saveClient()">Save Client</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TRADE MODAL -->
+<div class="modal-overlay" id="trade-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="trade-modal-title">Add Trade Entry</div>
+      <button class="modal-close" onclick="closeModal('trade-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="trade-edit-id">
+      <input type="hidden" id="trade-client-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Date *</label>
+          <input type="date" id="trade-date" class="form-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Work Hours</label>
+          <input type="number" id="trade-hours" class="form-input" placeholder="0" min="0" step="0.5">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Amount Earned</label>
+          <input type="number" id="trade-earned" class="form-input" placeholder="0.00" step="0.01">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Profit</label>
+          <input type="number" id="trade-profit" class="form-input" placeholder="0.00" step="0.01">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Amount Taken</label>
+          <input type="number" id="trade-taken" class="form-input" placeholder="0.00" step="0.01">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Amount Given</label>
+          <input type="number" id="trade-given" class="form-input" placeholder="0.00" step="0.01">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Amount Received</label>
+        <input type="number" id="trade-received" class="form-input" placeholder="0.00" step="0.01">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('trade-modal')">Cancel</button>
+        <button class="btn btn-primary btn-sm" onclick="saveTrade()">Save Trade</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ──── STATE ────
+let currentUser = null;
+let appData = { clients: [], trades: [] };
+let currentCurrency = '$';
+let currentPage = 'dashboard';
+let currentClientId = null;
+let charts = {};
+let pinInput = '';
+let darkMode = true;
+
+// ──── STORAGE (localStorage as demo; production note below) ────
+// NOTE: This app uses localStorage as a cross-device-capable demo backend.
+// For full production deployment, replace the storage layer below with
+// Firebase Firestore (firebase.initializeApp + db.collection) or
+// Supabase (@supabase/supabase-js). Auth layer is already structured for
+// easy swap — just replace login/register functions.
+
+function getStore(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || null; } catch { return null; }
+}
+function setStore(key, val) {
+  localStorage.setItem(key, JSON.stringify(val));
+}
+
+function loadUserData() {
+  const saved = getStore('tradingapp_data_' + currentUser.email);
+  if (saved) appData = saved;
+  else appData = { clients: [], trades: [] };
+}
+function saveUserData() {
+  setStore('tradingapp_data_' + currentUser.email, appData);
+  // Auto-backup timestamp
+  setStore('tradingapp_backup_' + currentUser.email, { data: appData, ts: Date.now() });
+}
+
+// ──── AUTH ────
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register')));
+  document.getElementById('auth-login').style.display = tab==='login' ? 'block' : 'none';
+  document.getElementById('auth-register').style.display = tab==='register' ? 'block' : 'none';
+  document.getElementById('auth-error').style.display = 'none';
+}
+
+function loginUser() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-password').value;
+  if (!email || !pass) { showAuthError('Please fill all fields'); return; }
+  if (pass.length < 6) { showAuthError('Password must be at least 6 characters'); return; }
+  const users = getStore('tradingapp_users') || {};
+  if (!users[email]) { showAuthError('No account found. Please sign up.'); return; }
+  if (users[email].password !== btoa(pass)) { showAuthError('Incorrect password'); return; }
+  document.getElementById('login-text').textContent = 'Signing in...';
+  setTimeout(() => {
+    currentUser = { email, name: users[email].name };
+    setStore('tradingapp_session', currentUser);
+    startApp();
+  }, 500);
+}
+
+function registerUser() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-password').value;
+  if (!name || !email || !pass) { showAuthError('Please fill all fields'); return; }
+  if (pass.length < 6) { showAuthError('Password must be at least 6 characters'); return; }
+  const users = getStore('tradingapp_users') || {};
+  if (users[email]) { showAuthError('Email already registered. Sign in.'); return; }
+  users[email] = { name, password: btoa(pass) };
+  setStore('tradingapp_users', users);
+  currentUser = { email, name };
+  setStore('tradingapp_session', currentUser);
+  startApp();
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('auth-error');
+  el.textContent = msg; el.style.display = 'block';
+}
+
+function logoutUser() {
+  if (!confirm('Sign out?')) return;
+  localStorage.removeItem('tradingapp_session');
+  currentUser = null; appData = { clients: [], trades: [] };
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth-page').style.display = 'flex';
+  document.getElementById('login-text').textContent = 'Sign In →';
+}
+
+function logoutFromPin() {
+  document.getElementById('pin-overlay').classList.remove('show');
+  logoutUser();
+}
+
+function startApp() {
+  loadUserData();
+  const savedCurr = getStore('tradingapp_currency_' + currentUser.email);
+  if (savedCurr) { currentCurrency = savedCurr; document.getElementById('currency-select').value = savedCurr; }
+  const savedTheme = getStore('tradingapp_theme');
+  if (savedTheme === 'light') { darkMode = false; document.documentElement.setAttribute('data-theme','light'); }
+  document.getElementById('auth-page').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  const n = currentUser.name || currentUser.email.split('@')[0];
+  document.getElementById('sidebar-username').textContent = n;
+  document.getElementById('sidebar-avatar').textContent = n[0].toUpperCase();
+  const sn = getStore('tradingapp_settings_' + currentUser.email);
+  if (sn && sn.pin) checkPin();
+  else renderPage('dashboard');
+  updateThemeBtn();
+}
+
+// ──── PIN ────
+function checkPin() {
+  const s = getStore('tradingapp_settings_' + currentUser.email);
+  if (!s || !s.pin) { renderPage('dashboard'); return; }
+  pinInput = '';
+  document.getElementById('pin-overlay').classList.add('show');
+  updatePinDots();
+}
+
+function pinKey(k) {
+  if (k === 'del') { pinInput = pinInput.slice(0,-1); }
+  else if (k === 'ok') { verifyPin(); return; }
+  else if (pinInput.length < 4) { pinInput += k; }
+  updatePinDots();
+  if (pinInput.length === 4) setTimeout(verifyPin, 100);
+}
+
+function verifyPin() {
+  const s = getStore('tradingapp_settings_' + currentUser.email);
+  if (s && s.pin === pinInput) {
+    document.getElementById('pin-overlay').classList.remove('show');
+    document.getElementById('pin-error').style.display = 'none';
+    renderPage('dashboard');
+  } else {
+    document.getElementById('pin-error').style.display = 'block';
+    pinInput = ''; updatePinDots();
+  }
+}
+
+function updatePinDots() {
+  document.querySelectorAll('.pin-dot').forEach((d,i) => d.classList.toggle('filled', i < pinInput.length));
+}
+
+function savePIN() {
+  const pin = document.getElementById('settings-pin').value.trim();
+  if (!/^\d{4}$/.test(pin)) { showToast('PIN must be exactly 4 digits','error'); return; }
+  const s = getStore('tradingapp_settings_' + currentUser.email) || {};
+  s.pin = pin;
+  setStore('tradingapp_settings_' + currentUser.email, s);
+  showToast('PIN saved successfully','success');
+}
+
+function clearPIN() {
+  const s = getStore('tradingapp_settings_' + currentUser.email) || {};
+  delete s.pin;
+  setStore('tradingapp_settings_' + currentUser.email, s);
+  document.getElementById('settings-pin').value = '';
+  showToast('PIN removed','info');
+}
+
+// ──── NAVIGATION ────
+function showPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const ni = document.getElementById('nav-' + page);
+  if (ni) ni.classList.add('active');
+  const titles = { dashboard:'Dashboard', clients:'Clients', 'client-detail':'Client Detail', analytics:'Analytics', monthly:'Monthly View', trades:'All Trades', settings:'Settings' };
+  document.getElementById('topbar-title').textContent = titles[page] || page;
+  closeSidebar();
+  renderPage(page);
+}
+
+function renderPage(page) {
+  switch(page) {
+    case 'dashboard': renderDashboard(); break;
+    case 'clients': renderClients(); break;
+    case 'analytics': renderAnalytics(); break;
+    case 'monthly': renderMonthly(); break;
+    case 'trades': renderAllTrades(); break;
+    case 'settings': renderSettings(); break;
+  }
+}
+
+// ──── CALCULATIONS ────
+function getClientStats(clientId) {
+  const client = appData.clients.find(c => c.id === clientId);
+  if (!client) return null;
+  const trades = appData.trades.filter(t => t.clientId === clientId);
+  const totalEarned = trades.reduce((s,t) => s + (parseFloat(t.earned)||0), 0);
+  const totalProfit = trades.reduce((s,t) => s + ((parseFloat(t.profit)||0) - (parseFloat(t.taken)||0)), 0);
+  const totalGiven = trades.reduce((s,t) => s + (parseFloat(t.given)||0), 0);
+  const totalReceived = trades.reduce((s,t) => s + (parseFloat(t.received)||0), 0);
+  const totalHours = trades.reduce((s,t) => s + (parseFloat(t.hours)||0), 0);
+  const init = parseFloat(client.investment) || 0;
+  const capital = init + totalProfit - totalGiven;
+  const profitPct = init > 0 ? (totalProfit / init * 100) : 0;
+  const days = trades.length > 0 ? [...new Set(trades.map(t => t.date))].length : 0;
+  const earnPerDay = days > 0 ? totalEarned / days : 0;
+  return { client, trades, totalEarned, totalProfit, totalGiven, totalReceived, totalHours, capital, profitPct, days, earnPerDay, init };
+}
+
+function getAllStats() {
+  const allTrades = appData.trades;
+  const totalCapital = appData.clients.reduce((s,c) => { const st = getClientStats(c.id); return s + (st ? st.capital : 0); }, 0);
+  const totalProfit = allTrades.reduce((s,t) => s + ((parseFloat(t.profit)||0)-(parseFloat(t.taken)||0)), 0);
+  const totalEarned = allTrades.reduce((s,t) => s + (parseFloat(t.earned)||0), 0);
+  const totalInvested = appData.clients.reduce((s,c) => s + (parseFloat(c.investment)||0), 0);
+  return { totalCapital, totalProfit, totalEarned, totalInvested, clients: appData.clients.length, trades: allTrades.length };
+}
+
+// ──── DASHBOARD ────
+function renderDashboard() {
+  const stats = getAllStats();
+  const pct = stats.totalInvested > 0 ? (stats.totalProfit / stats.totalInvested * 100).toFixed(1) : 0;
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat-card" style="--accent-color:var(--accent)">
+      <div class="stat-label">Total Capital</div>
+      <div class="stat-value">${currentCurrency}${fmt(stats.totalCapital)}</div>
+      <div class="stat-sub">Across ${stats.clients} clients</div>
+    </div>
+    <div class="stat-card" style="--accent-color:${stats.totalProfit>=0?'var(--green)':'var(--red)'}">
+      <div class="stat-label">Total Profit/Loss</div>
+      <div class="stat-value ${stats.totalProfit>=0?'pl-positive':'pl-negative'}">${stats.totalProfit>=0?'+':''}${currentCurrency}${fmt(stats.totalProfit)}</div>
+      <div class="stat-sub"><span class="stat-badge ${stats.totalProfit>=0?'badge-green':'badge-red'}">${pct}% ROI</span></div>
+    </div>
+    <div class="stat-card" style="--accent-color:var(--cyan)">
+      <div class="stat-label">Total Earned</div>
+      <div class="stat-value">${currentCurrency}${fmt(stats.totalEarned)}</div>
+      <div class="stat-sub">${stats.trades} total trades</div>
+    </div>
+    <div class="stat-card" style="--accent-color:var(--amber)">
+      <div class="stat-label">Initial Invested</div>
+      <div class="stat-value">${currentCurrency}${fmt(stats.totalInvested)}</div>
+      <div class="stat-sub">${stats.clients} active clients</div>
+    </div>
+  `;
+  // Recent clients
+  const recent = appData.clients.slice(-4).reverse();
+  if (recent.length === 0) {
+    document.getElementById('dash-clients').innerHTML = `<div class="empty"><div class="empty-icon">👥</div><div class="empty-title">No clients yet</div><div class="empty-sub">Add your first client to get started</div></div>`;
+  } else {
+    document.getElementById('dash-clients').innerHTML = `<div class="clients-grid">${recent.map(c => clientCardHTML(c)).join('')}</div>`;
+  }
+  renderDashboardCharts();
+}
+
+function clientCardHTML(c) {
+  const st = getClientStats(c.id);
+  if (!st) return '';
+  return `<div class="client-card fade-in" onclick="openClientDetail('${c.id}')">
+    <div class="client-header">
+      <div class="client-avatar">${c.name[0].toUpperCase()}</div>
+      <div>
+        <div class="client-name">${esc(c.name)}</div>
+        <div class="client-date">Since ${c.startDate || 'N/A'} · ${st.trades.length} trades</div>
+      </div>
+    </div>
+    <div class="client-stats">
+      <div class="client-stat">
+        <div class="client-stat-label">Capital</div>
+        <div class="client-stat-value">${currentCurrency}${fmt(st.capital)}</div>
+      </div>
+      <div class="client-stat">
+        <div class="client-stat-label">P&L</div>
+        <div class="client-stat-value ${st.totalProfit>=0?'pl-positive':'pl-negative'}">${st.totalProfit>=0?'+':''}${currentCurrency}${fmt(st.totalProfit)}</div>
+      </div>
+      <div class="client-stat">
+        <div class="client-stat-label">ROI</div>
+        <div class="client-stat-value ${st.profitPct>=0?'pl-positive':'pl-negative'}">${st.profitPct.toFixed(1)}%</div>
+      </div>
+      <div class="client-stat">
+        <div class="client-stat-label">Hours</div>
+        <div class="client-stat-value">${st.totalHours}h</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderDashboardCharts() {
+  const trades = appData.trades.sort((a,b) => a.date > b.date ? 1:-1);
+  let cumProfit = 0;
+  const profitData = trades.map(t => { cumProfit += (parseFloat(t.profit)||0)-(parseFloat(t.taken)||0); return { x: t.date, y: parseFloat(cumProfit.toFixed(2)) }; });
+  
+  if (charts['profit']) charts['profit'].destroy();
+  const ctx1 = document.getElementById('chart-profit').getContext('2d');
+  charts['profit'] = new Chart(ctx1, {
+    type: 'line',
+    data: {
+      labels: profitData.map(d => d.x),
+      datasets: [{ label: 'Cumulative Profit', data: profitData.map(d => d.y), borderColor: '#6c63ff', backgroundColor: 'rgba(108,99,255,0.1)', fill: true, tension: 0.4, pointRadius: 2 }]
+    },
+    options: chartOpts()
+  });
+
+  // Monthly earnings bar
+  const monthly = {};
+  appData.trades.forEach(t => {
+    const m = t.date ? t.date.substring(0,7) : 'Unknown';
+    monthly[m] = (monthly[m]||0) + (parseFloat(t.earned)||0);
+  });
+  const mKeys = Object.keys(monthly).sort().slice(-8);
+  if (charts['monthly']) charts['monthly'].destroy();
+  const ctx2 = document.getElementById('chart-monthly').getContext('2d');
+  charts['monthly'] = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: mKeys,
+      datasets: [{ label: 'Earnings', data: mKeys.map(k => monthly[k]), backgroundColor: 'rgba(6,182,212,0.6)', borderColor: '#06b6d4', borderWidth: 1, borderRadius: 4 }]
+    },
+    options: chartOpts()
+  });
+}
+
+// ──── CLIENTS ────
+function renderClients() {
+  const search = (document.getElementById('client-search')?.value || '').toLowerCase();
+  const filtered = appData.clients.filter(c => c.name.toLowerCase().includes(search));
+  if (filtered.length === 0) {
+    document.getElementById('clients-list').innerHTML = `<div class="empty"><div class="empty-icon">👥</div><div class="empty-title">No clients found</div><div class="empty-sub">${search ? 'Try a different search' : 'Add your first client'}</div></div>`;
+    return;
+  }
+  document.getElementById('clients-list').innerHTML = `<div class="clients-grid">${filtered.map(c => clientCardHTML(c)).join('')}</div>`;
+}
+
+function openClientDetail(clientId) {
+  currentClientId = clientId;
+  showPage('client-detail');
+  renderClientDetail(clientId);
+}
+
+function renderClientDetail(clientId) {
+  const st = getClientStats(clientId);
+  if (!st) return;
+  const { client, trades, totalEarned, totalProfit, totalGiven, totalReceived, totalHours, capital, profitPct, days, earnPerDay, init } = st;
+  
+  document.getElementById('client-detail-content').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1.25rem">
+      <div style="display:flex;align-items:center;gap:.75rem">
+        <div class="client-avatar" style="width:52px;height:52px;font-size:1.3rem">${client.name[0].toUpperCase()}</div>
+        <div>
+          <h2 style="font-size:1.25rem;font-weight:700">${esc(client.name)}</h2>
+          <p style="font-size:.85rem;color:var(--text2)">Started ${client.startDate||'N/A'} · ${client.notes||'No notes'}</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn btn-sm btn-ghost" onclick="openClientModal('${clientId}')">✏ Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteClient('${clientId}')">🗑 Delete</button>
+        <button class="btn btn-sm btn-primary" onclick="openTradeModal('${clientId}')">+ Add Trade</button>
+      </div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card" style="--accent-color:var(--accent)">
+        <div class="stat-label">Current Capital</div>
+        <div class="stat-value">${currentCurrency}${fmt(capital)}</div>
+        <div class="stat-sub">Initial: ${currentCurrency}${fmt(init)}</div>
+      </div>
+      <div class="stat-card" style="--accent-color:${totalProfit>=0?'var(--green)':'var(--red)'}">
+        <div class="stat-label">Total Profit/Loss</div>
+        <div class="stat-value ${totalProfit>=0?'pl-positive':'pl-negative'}">${totalProfit>=0?'+':''}${currentCurrency}${fmt(totalProfit)}</div>
+        <div class="stat-sub"><span class="stat-badge ${profitPct>=0?'badge-green':'badge-red'}">${profitPct.toFixed(2)}%</span></div>
+      </div>
+      <div class="stat-card" style="--accent-color:var(--cyan)">
+        <div class="stat-label">Total Earned</div>
+        <div class="stat-value">${currentCurrency}${fmt(totalEarned)}</div>
+        <div class="stat-sub">${currentCurrency}${fmt(earnPerDay.toFixed(2))} / day</div>
+      </div>
+      <div class="stat-card" style="--accent-color:var(--amber)">
+        <div class="stat-label">Given / Received</div>
+        <div class="stat-value" style="font-size:1.2rem">${currentCurrency}${fmt(totalGiven)} / ${currentCurrency}${fmt(totalReceived)}</div>
+        <div class="stat-sub">${days} days · ${totalHours}h total</div>
+      </div>
+    </div>
+    <div id="client-trades-section"></div>
+  `;
+  renderClientTrades(clientId);
+  renderClientCharts(clientId);
+}
+
+function renderClientTrades(clientId) {
+  const trades = appData.trades.filter(t => t.clientId === clientId).sort((a,b) => b.date > a.date ? 1:-1);
+  const el = document.getElementById('client-trades-section');
+  if (!el) return;
+  
+  let chartHTML = `<div class="charts-grid" style="margin-top:1rem">
+    <div class="chart-card"><div class="chart-title">📈 Profit Trend</div><canvas id="cd-profit" height="160"></canvas></div>
+    <div class="chart-card"><div class="chart-title">📊 Monthly Earnings</div><canvas id="cd-monthly" height="160"></canvas></div>
+  </div>`;
+  
+  el.innerHTML = chartHTML + `
+    <div class="section-header" style="margin-top:1.25rem">
+      <div class="section-title">Trade History (${trades.length})</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Date</th><th>Earned</th><th>Profit</th><th>Taken</th><th>Given</th><th>Received</th><th>Hours</th><th></th>
+        </tr></thead>
+        <tbody>
+          ${trades.length === 0 ? `<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--text3)">No trades yet. Add your first trade.</td></tr>` :
+            trades.map(t => `<tr>
+              <td class="td-mono">${t.date||'-'}</td>
+              <td class="td-mono">${currentCurrency}${fmt(t.earned||0)}</td>
+              <td class="td-mono ${(parseFloat(t.profit)||0)>0?'td-green':(parseFloat(t.profit)||0)<0?'td-red':''}">${currentCurrency}${fmt(t.profit||0)}</td>
+              <td class="td-mono">${currentCurrency}${fmt(t.taken||0)}</td>
+              <td class="td-mono">${currentCurrency}${fmt(t.given||0)}</td>
+              <td class="td-mono">${currentCurrency}${fmt(t.received||0)}</td>
+              <td class="td-mono">${t.hours||0}h</td>
+              <td>
+                <div style="display:flex;gap:.25rem">
+                  <button class="btn btn-sm btn-ghost" onclick="editTrade('${t.id}','${clientId}')">✏</button>
+                  <button class="btn btn-sm btn-danger" onclick="deleteTrade('${t.id}','${clientId}')">🗑</button>
+                </div>
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+  
+  // Render client charts after DOM insert
+  setTimeout(() => {
+    const sorted = trades.slice().sort((a,b)=>a.date>b.date?1:-1);
+    let cum = 0;
+    const profitLine = sorted.map(t => { cum += (parseFloat(t.profit)||0)-(parseFloat(t.taken)||0); return cum; });
+    if (charts['cd-profit']) charts['cd-profit'].destroy();
+    const c1 = document.getElementById('cd-profit');
+    if (c1) charts['cd-profit'] = new Chart(c1.getContext('2d'), {
+      type:'line',
+      data:{ labels:sorted.map(t=>t.date), datasets:[{label:'P&L',data:profitLine,borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,0.1)',fill:true,tension:.4,pointRadius:2}]},
+      options:chartOpts()
+    });
+    const mon = {};
+    trades.forEach(t=>{const m=t.date?.substring(0,7)||'?';mon[m]=(mon[m]||0)+(parseFloat(t.earned)||0);});
+    const mk=Object.keys(mon).sort();
+    if (charts['cd-monthly']) charts['cd-monthly'].destroy();
+    const c2 = document.getElementById('cd-monthly');
+    if (c2) charts['cd-monthly'] = new Chart(c2.getContext('2d'),{
+      type:'bar',
+      data:{labels:mk,datasets:[{label:'Earned',data:mk.map(k=>mon[k]),backgroundColor:'rgba(108,99,255,0.6)',borderRadius:4}]},
+      options:chartOpts()
+    });
+  }, 50);
+}
+
+// ──── CLIENT CRUD ────
+function openClientModal(editId = null) {
+  document.getElementById('client-modal-title').textContent = editId ? 'Edit Client' : 'Add New Client';
+  document.getElementById('client-edit-id').value = editId || '';
+  if (editId) {
+    const c = appData.clients.find(x => x.id === editId);
+    if (c) {
+      document.getElementById('client-name').value = c.name;
+      document.getElementById('client-investment').value = c.investment;
+      document.getElementById('client-start').value = c.startDate || '';
+      document.getElementById('client-notes').value = c.notes || '';
+    }
+  } else {
+    document.getElementById('client-name').value = '';
+    document.getElementById('client-investment').value = '';
+    document.getElementById('client-start').value = new Date().toISOString().split('T')[0];
+    document.getElementById('client-notes').value = '';
+  }
+  openModal('client-modal');
+}
+
+function saveClient() {
+  const name = document.getElementById('client-name').value.trim();
+  const investment = parseFloat(document.getElementById('client-investment').value) || 0;
+  const startDate = document.getElementById('client-start').value;
+  const notes = document.getElementById('client-notes').value.trim();
+  const editId = document.getElementById('client-edit-id').value;
+  if (!name) { showToast('Client name is required','error'); return; }
+  if (editId) {
+    const idx = appData.clients.findIndex(c => c.id === editId);
+    if (idx > -1) { appData.clients[idx] = { ...appData.clients[idx], name, investment, startDate, notes }; }
+  } else {
+    appData.clients.push({ id: uid(), name, investment, startDate, notes, createdAt: Date.now() });
+  }
+  saveUserData();
+  closeModal('client-modal');
+  showToast(editId ? 'Client updated' : 'Client added','success');
+  renderPage(currentPage);
+}
+
+function deleteClient(clientId) {
+  if (!confirm('Delete this client and all their trades? This cannot be undone.')) return;
+  appData.clients = appData.clients.filter(c => c.id !== clientId);
+  appData.trades = appData.trades.filter(t => t.clientId !== clientId);
+  saveUserData();
+  showToast('Client deleted','info');
+  showPage('clients');
+}
+
+// ──── TRADE CRUD ────
+function openTradeModal(clientId, editId = null) {
+  document.getElementById('trade-modal-title').textContent = editId ? 'Edit Trade' : 'Add Trade Entry';
+  document.getElementById('trade-client-id').value = clientId;
+  document.getElementById('trade-edit-id').value = editId || '';
+  if (editId) {
+    const t = appData.trades.find(x => x.id === editId);
+    if (t) {
+      document.getElementById('trade-date').value = t.date;
+      document.getElementById('trade-hours').value = t.hours || '';
+      document.getElementById('trade-earned').value = t.earned || '';
+      document.getElementById('trade-profit').value = t.profit || '';
+      document.getElementById('trade-taken').value = t.taken || '';
+      document.getElementById('trade-given').value = t.given || '';
+      document.getElementById('trade-received').value = t.received || '';
+    }
+  } else {
+    ['trade-date','trade-hours','trade-earned','trade-profit','trade-taken','trade-given','trade-received'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('trade-date').value = new Date().toISOString().split('T')[0];
+  }
+  openModal('trade-modal');
+}
+
+function editTrade(tradeId, clientId) { openTradeModal(clientId, tradeId); }
+
+function saveTrade() {
+  const clientId = document.getElementById('trade-client-id').value;
+  const editId = document.getElementById('trade-edit-id').value;
+  const date = document.getElementById('trade-date').value;
+  if (!date) { showToast('Date is required','error'); return; }
+  const trade = {
+    id: editId || uid(),
+    clientId,
+    date,
+    hours: parseFloat(document.getElementById('trade-hours').value)||0,
+    earned: parseFloat(document.getElementById('trade-earned').value)||0,
+    profit: parseFloat(document.getElementById('trade-profit').value)||0,
+    taken: parseFloat(document.getElementById('trade-taken').value)||0,
+    given: parseFloat(document.getElementById('trade-given').value)||0,
+    received: parseFloat(document.getElementById('trade-received').value)||0,
+    createdAt: Date.now()
+  };
+  if (editId) {
+    const idx = appData.trades.findIndex(t => t.id === editId);
+    if (idx > -1) appData.trades[idx] = trade;
+  } else {
+    appData.trades.push(trade);
+  }
+  saveUserData();
+  closeModal('trade-modal');
+  showToast(editId ? 'Trade updated' : 'Trade added','success');
+  renderClientDetail(clientId);
+}
+
+function deleteTrade(tradeId, clientId) {
+  if (!confirm('Delete this trade?')) return;
+  appData.trades = appData.trades.filter(t => t.id !== tradeId);
+  saveUserData();
+  showToast('Trade deleted','info');
+  renderClientDetail(clientId);
+}
+
+// ──── ANALYTICS ────
+function renderAnalytics() {
+  const stats = getAllStats();
+  const pct = stats.totalInvested > 0 ? (stats.totalProfit / stats.totalInvested * 100) : 0;
+  document.getElementById('analytics-stats').innerHTML = `
+    <div class="stat-card" style="--accent-color:var(--accent)">
+      <div class="stat-label">Total Portfolio</div>
+      <div class="stat-value">${currentCurrency}${fmt(stats.totalCapital)}</div>
+    </div>
+    <div class="stat-card" style="--accent-color:var(--green)">
+      <div class="stat-label">Net P&L</div>
+      <div class="stat-value ${stats.totalProfit>=0?'pl-positive':'pl-negative'}">${currentCurrency}${fmt(stats.totalProfit)}</div>
+    </div>
+    <div class="stat-card" style="--accent-color:var(--amber)">
+      <div class="stat-label">Portfolio ROI</div>
+      <div class="stat-value ${pct>=0?'pl-positive':'pl-negative'}">${pct.toFixed(2)}%</div>
+    </div>
+    <div class="stat-card" style="--accent-color:var(--cyan)">
+      <div class="stat-label">Total Trades</div>
+      <div class="stat-value">${stats.trades}</div>
+    </div>
+  `;
+  setTimeout(() => {
+    // Earnings trend
+    const sorted = appData.trades.sort((a,b)=>a.date>b.date?1:-1);
+    if (charts['earnings']) charts['earnings'].destroy();
+    const c1 = document.getElementById('chart-earnings');
+    if (c1) charts['earnings'] = new Chart(c1.getContext('2d'),{
+      type:'line',
+      data:{labels:sorted.map(t=>t.date),datasets:[{label:'Earned',data:sorted.map(t=>t.earned||0),borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,0.1)',fill:true,tension:.4,pointRadius:2}]},
+      options:chartOpts()
+    });
+    
+    // Pie - capital distribution
+    const clientCaps = appData.clients.map(c => ({ name:c.name, cap: getClientStats(c.id)?.capital||0 })).filter(x=>x.cap>0);
+    if (charts['pie']) charts['pie'].destroy();
+    const c2 = document.getElementById('chart-pie');
+    if (c2) charts['pie'] = new Chart(c2.getContext('2d'),{
+      type:'doughnut',
+      data:{labels:clientCaps.map(x=>x.name),datasets:[{data:clientCaps.map(x=>x.cap),backgroundColor:['#6c63ff','#06b6d4','#22c55e','#f59e0b','#ef4444','#8b5cf6'],borderWidth:0}]},
+      options:{...chartOpts(),cutout:'65%',plugins:{legend:{display:true,position:'bottom',labels:{color:'#9898b0',font:{size:11}}}}}
+    });
+    
+    // Compare chart
+    const clients = appData.clients.map(c => ({ name:c.name, ...getClientStats(c.id) }));
+    if (charts['compare']) charts['compare'].destroy();
+    const c3 = document.getElementById('chart-compare');
+    if (c3) charts['compare'] = new Chart(c3.getContext('2d'),{
+      type:'bar',
+      data:{
+        labels:clients.map(c=>c.name),
+        datasets:[
+          {label:'Capital',data:clients.map(c=>c.capital||0),backgroundColor:'rgba(108,99,255,0.7)',borderRadius:4},
+          {label:'Profit',data:clients.map(c=>c.totalProfit||0),backgroundColor:'rgba(34,197,94,0.7)',borderRadius:4}
+        ]
+      },
+      options:{...chartOpts(),scales:{x:{...chartOpts().scales?.x},y:{...chartOpts().scales?.y}}}
+    });
+  },50);
+}
+
+// ──── MONTHLY ────
+function renderMonthly() {
+  const cf = document.getElementById('monthly-client-filter');
+  if (cf) {
+    const prev = cf.value;
+    cf.innerHTML = '<option value="all">All Clients</option>' + appData.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    if (prev) cf.value = prev;
+  }
+  const yf = document.getElementById('monthly-year-filter');
+  const years = [...new Set(appData.trades.map(t => t.date?.substring(0,4)).filter(Boolean))].sort().reverse();
+  if (yf) {
+    const prev = yf.value;
+    yf.innerHTML = years.map(y=>`<option value="${y}">${y}</option>`).join('') || '<option>No data</option>';
+    if (prev && years.includes(prev)) yf.value = prev;
+  }
+  const clientFilter = document.getElementById('monthly-client-filter')?.value || 'all';
+  const yearFilter = document.getElementById('monthly-year-filter')?.value || '';
+  let trades = appData.trades;
+  if (clientFilter !== 'all') trades = trades.filter(t => t.clientId === clientFilter);
+  if (yearFilter) trades = trades.filter(t => t.date?.startsWith(yearFilter));
+  const monthly = {};
+  trades.forEach(t => {
+    const m = t.date?.substring(0,7) || 'Unknown';
+    if (!monthly[m]) monthly[m] = { earned:0, profit:0, given:0, received:0, taken:0, count:0 };
+    monthly[m].earned += parseFloat(t.earned)||0;
+    monthly[m].profit += (parseFloat(t.profit)||0)-(parseFloat(t.taken)||0);
+    monthly[m].given += parseFloat(t.given)||0;
+    monthly[m].received += parseFloat(t.received)||0;
+    monthly[m].count++;
+  });
+  const keys = Object.keys(monthly).sort().reverse();
+  if (keys.length === 0) {
+    document.getElementById('monthly-content').innerHTML = `<div class="empty"><div class="empty-icon">📅</div><div class="empty-title">No data for this period</div></div>`;
+    return;
+  }
+  document.getElementById('monthly-content').innerHTML = `<div class="monthly-grid">${keys.map(k => {
+    const m = monthly[k];
+    const [yr, mo] = k.split('-');
+    const monthName = new Date(yr, mo-1).toLocaleString('default',{month:'long'});
+    return `<div class="monthly-card fade-in">
+      <div class="monthly-header">
+        <div class="monthly-month">${monthName} ${yr}</div>
+        <div class="monthly-count">${m.count} trades</div>
+      </div>
+      <div class="monthly-stat"><span style="color:var(--text3)">Profit/Loss</span><span class="${m.profit>=0?'pl-positive':'pl-negative'}" style="font-family:var(--mono);font-size:.85rem">${m.profit>=0?'+':''}${currentCurrency}${fmt(m.profit)}</span></div>
+      <div class="monthly-stat"><span style="color:var(--text3)">Earned</span><span style="font-family:var(--mono);font-size:.85rem">${currentCurrency}${fmt(m.earned)}</span></div>
+      <div class="monthly-stat"><span style="color:var(--text3)">Given</span><span style="font-family:var(--mono);font-size:.85rem">${currentCurrency}${fmt(m.given)}</span></div>
+      <div class="monthly-stat"><span style="color:var(--text3)">Received</span><span style="font-family:var(--mono);font-size:.85rem">${currentCurrency}${fmt(m.received)}</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${Math.min(100,Math.abs(m.profit)/100)}%;background:${m.profit>=0?'var(--green)':'var(--red)'}"></div></div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+// ──── ALL TRADES ────
+function renderAllTrades() {
+  const search = (document.getElementById('trades-search')?.value||'').toLowerCase();
+  const from = document.getElementById('trades-from')?.value;
+  const to = document.getElementById('trades-to')?.value;
+  const filter = document.getElementById('trades-filter')?.value||'all';
+  let trades = appData.trades.map(t => ({...t, clientName: appData.clients.find(c=>c.id===t.clientId)?.name||'Unknown'}));
+  if (search) trades = trades.filter(t => t.clientName.toLowerCase().includes(search));
+  if (from) trades = trades.filter(t => t.date >= from);
+  if (to) trades = trades.filter(t => t.date <= to);
+  if (filter === 'profit') trades = trades.filter(t => (parseFloat(t.profit)||0) > 0);
+  if (filter === 'loss') trades = trades.filter(t => (parseFloat(t.profit)||0) < 0);
+  trades.sort((a,b) => b.date > a.date ? 1 : -1);
+  if (trades.length === 0) {
+    document.getElementById('trades-table-wrap').innerHTML = `<div class="empty"><div class="empty-icon">💼</div><div class="empty-title">No trades found</div></div>`;
+    return;
+  }
+  document.getElementById('trades-table-wrap').innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Client</th><th>Earned</th><th>Profit</th><th>Taken</th><th>Given</th><th>Received</th><th>Hours</th></tr></thead>
+    <tbody>${trades.map(t=>`<tr>
+      <td class="td-mono">${t.date||'-'}</td>
+      <td><span style="cursor:pointer;color:var(--accent)" onclick="openClientDetail('${t.clientId}')">${esc(t.clientName)}</span></td>
+      <td class="td-mono">${currentCurrency}${fmt(t.earned||0)}</td>
+      <td class="td-mono ${(parseFloat(t.profit)||0)>0?'td-green':(parseFloat(t.profit)||0)<0?'td-red':''}">${currentCurrency}${fmt(t.profit||0)}</td>
+      <td class="td-mono">${currentCurrency}${fmt(t.taken||0)}</td>
+      <td class="td-mono">${currentCurrency}${fmt(t.given||0)}</td>
+      <td class="td-mono">${currentCurrency}${fmt(t.received||0)}</td>
+      <td class="td-mono">${t.hours||0}h</td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+// ──── SETTINGS ────
+function renderSettings() {
+  const n = currentUser.name || '';
+  document.getElementById('settings-name').value = n;
+  updateThemeBtn();
+}
+
+function saveProfile() {
+  const name = document.getElementById('settings-name').value.trim();
+  if (!name) { showToast('Name required','error'); return; }
+  const users = getStore('tradingapp_users') || {};
+  if (users[currentUser.email]) users[currentUser.email].name = name;
+  setStore('tradingapp_users', users);
+  currentUser.name = name;
+  setStore('tradingapp_session', currentUser);
+  document.getElementById('sidebar-username').textContent = name;
+  document.getElementById('sidebar-avatar').textContent = name[0].toUpperCase();
+  showToast('Profile saved','success');
+}
+
+// ──── EXPORT ────
+function exportCSV() {
+  const rows = [['Client','Date','Earned','Profit','Taken','Given','Received','Hours']];
+  appData.trades.forEach(t => {
+    const c = appData.clients.find(x=>x.id===t.clientId)?.name||'';
+    rows.push([c, t.date, t.earned||0, t.profit||0, t.taken||0, t.given||0, t.received||0, t.hours||0]);
+  });
+  const csv = rows.map(r=>r.join(',')).join('\n');
+  download('trading-data.csv', 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv));
+  showToast('CSV exported','success');
+  closeDropdowns();
+}
+
+function exportPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFontSize(18);
+  doc.text('Trading Inventory Tracker Pro', 14, 20);
+  doc.setFontSize(11);
+  doc.setTextColor(100);
+  doc.text(`Exported: ${new Date().toLocaleDateString()} | User: ${currentUser.email}`, 14, 30);
+  let y = 45;
+  appData.clients.forEach(c => {
+    const st = getClientStats(c.id);
+    if (!st) return;
+    doc.setFontSize(13); doc.setTextColor(0);
+    doc.text(c.name, 14, y); y+=7;
+    doc.setFontSize(10); doc.setTextColor(80);
+    doc.text(`Capital: ${currentCurrency}${fmt(st.capital)} | P&L: ${currentCurrency}${fmt(st.totalProfit)} | ROI: ${st.profitPct.toFixed(2)}%`, 14, y); y+=10;
+    if (y > 260) { doc.addPage(); y = 20; }
+  });
+  doc.save('trading-report.pdf');
+  showToast('PDF exported','success');
+  closeDropdowns();
+}
+
+function clearAllData() {
+  if (!confirm('⚠️ This will permanently delete ALL clients and trades. This cannot be undone!')) return;
+  if (!confirm('Are you absolutely sure?')) return;
+  appData = { clients: [], trades: [] };
+  saveUserData();
+  showToast('All data cleared','info');
+  renderPage(currentPage);
+}
+
+// ──── UI HELPERS ────
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function toggleDropdown(id) { document.getElementById(id).classList.toggle('open'); }
+function closeDropdowns() { document.querySelectorAll('.dropdown').forEach(d=>d.classList.remove('open')); }
+document.addEventListener('click', e => { if (!e.target.closest('.dropdown')) closeDropdowns(); });
+
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebar-overlay').classList.add('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('show');
+}
+
+function toggleTheme() {
+  darkMode = !darkMode;
+  document.documentElement.setAttribute('data-theme', darkMode?'dark':'light');
+  setStore('tradingapp_theme', darkMode?'dark':'light');
+  updateThemeBtn();
+  Object.values(charts).forEach(c => { try { c.destroy(); } catch{} });
+  charts = {};
+  renderPage(currentPage);
+}
+
+function updateThemeBtn() {
+  document.getElementById('theme-btn').textContent = darkMode ? '🌙' : '☀️';
+  const tb = document.getElementById('theme-toggle-btn');
+  if (tb) tb.textContent = darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+}
+
+function setCurrency(val) {
+  currentCurrency = val;
+  setStore('tradingapp_currency_' + currentUser.email, val);
+  renderPage(currentPage);
+}
+
+function showToast(msg, type='info') {
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  const icons = { success:'✓', error:'✕', info:'ℹ' };
+  el.innerHTML = `<span>${icons[type]||'ℹ'}</span><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => { el.style.animation = 'fadeOut .3s ease forwards'; setTimeout(() => el.remove(), 300); }, 2500);
+}
+
+function download(name, href) {
+  const a = document.createElement('a');
+  a.href = href; a.download = name; a.click();
+}
+
+function fmt(n) {
+  const num = parseFloat(n)||0;
+  return Math.abs(num) >= 1000000 ? (num/1000000).toFixed(1)+'M' :
+         Math.abs(num) >= 1000 ? (num/1000).toFixed(1)+'K' :
+         num.toFixed(2);
+}
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+function chartOpts() {
+  const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+  const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+  const tickColor = isDark ? '#5a5a70' : '#9898b0';
+  return {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend:{ display:false }, tooltip:{ backgroundColor:'rgba(17,17,24,.95)', borderColor:'rgba(255,255,255,0.1)', borderWidth:1, titleColor:'#e8e8f0', bodyColor:'#9898b0', padding:10, cornerRadius:8 } },
+    scales: {
+      x: { grid:{ color:gridColor }, ticks:{ color:tickColor, font:{size:10}, maxTicksLimit:8 }, border:{ color:gridColor } },
+      y: { grid:{ color:gridColor }, ticks:{ color:tickColor, font:{size:10} }, border:{ color:gridColor } }
+    }
+  };
+}
+
+// ──── BOOT ────
+window.addEventListener('DOMContentLoaded', () => {
+  const session = getStore('tradingapp_session');
+  if (session && session.email) {
+    currentUser = session;
+    startApp();
+  }
+  // Close modals on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
+  });
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.show').forEach(m=>m.classList.remove('show'));
+  });
+});
+</script>
+</body>
+</html>
